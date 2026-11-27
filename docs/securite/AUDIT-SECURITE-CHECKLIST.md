@@ -95,7 +95,7 @@ Branche `feat/SEC-01-audit-securite` (depuis `dev` @ 947f4af). Référentiels : 
 |---|---|---|---|
 | SEC-A06-1 | `cargo-deny` : bans, licences, sources | ✅ | `ci.sh:40-42` |
 | SEC-A06-2 | Avis de sécurité (RustSec) | ✅ | `cargo deny check advisories` + `.github/workflows/securite.yml` |
-| SEC-A06-3 | Audit des dépendances Dart/Flutter (`pubspec.lock`) | ❌ | aucun outil constaté |
+| SEC-A06-3 | Audit des dépendances Dart/Flutter (`pubspec.lock`) | ❌ | workflow `.github/workflows/securite.yml` en place (OSV-Scanner épinglé sur `app/pubspec.lock`), jamais exécuté : à déclencher à la main sur GitHub |
 | SEC-A06-4 | Dépendances sensibles : `zip`, `tar`, `flate2`, `ammonia`, `reqwest`, `rustls`, `keyring` | ✅ | Versions épinglées par `Cargo.lock` (zip 9.5.0, tar 0.4.46, flate2 1.1.11, ammonia 4.2.5, reqwest 0.12.28, rustls 0.23.46, keyring 4.2.0) ; `cargo deny check advisories` vert sur le moteur et le pont le 2026-11-26 (hors 4 avis « non maintenu » justifiés dans `engine/deny.toml`) ; contrôle hebdomadaire et Dependabot (`.github/workflows/securite.yml`, `dependabot.yml`) ; deux verrous gardés alignés par `tools/check-lock-sync` ; extraction de zip testée contre le « zip slip » (`ai_local_extract_zip.rs`) ; 2026-11-26 |
 | SEC-A06-5 | Mise à jour automatique des dépendances (Dependabot/Renovate) | ✅ | `.github/dependabot.yml` |
 | SEC-A06-6 | SBOM publié avec les releases | ✅ | `tools/generate-sbom`, joint aux releases (`release.yml`, `release.sh`) |

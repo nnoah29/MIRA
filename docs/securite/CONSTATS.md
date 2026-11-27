@@ -168,7 +168,7 @@ Chaque constat dit : **le problème**, **le contexte** (pourquoi ça compte), **
 
 **Correctif.** `cargo update` ciblé dans `bridge/` sur les mêmes versions que le moteur ; `cargo deny check advisories` vert sur les deux verrous (hors avis « non maintenu » déjà justifiés dans `engine/deny.toml`). `securite.yml` contrôle désormais aussi le pont. `tools/generate-sbom` réunit les deux verrous (pont et démon).
 
-**Reste.** Aucun test automatique n'empêche les deux verrous de diverger de nouveau ; seul le workflow hebdomadaire le détecterait. Piste : faire contrôler les avis du pont dans `ci.sh` quand le réseau est disponible, ou un test qui compare les versions des dépendances communes.
+**Reste.** Rien : le garde-fou `tools/check-lock-sync` (branché dans `ci.sh`, testé par `tools/test-check-lock-sync`) fait échouer toute divergence nouvelle entre les deux verrous, et le contrôle des avis du pont y est aussi (2026-11-26, SEC-03 et SEC-07). Restent 13 écarts structurels consignés dans `tools/lock-sync-ecarts.txt`.
 
 ---
 

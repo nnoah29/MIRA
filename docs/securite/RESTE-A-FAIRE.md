@@ -83,6 +83,6 @@ Vue web et HTML d'origine durcis (constat 1) et **rebranchés** (retirés par er
 - **Deux verrous Cargo** : toute mise à jour de dépendance se fait dans `engine/Cargo.lock` **et** `bridge/Cargo.lock`.
 - **Construire et installer un essai local** : `CARGO_BUILD_JOBS=4 packaging/build-bundle.sh`, puis `packaging/tarball.sh`, `sha256sum` dans `packaging/out/SHA256SUMS`, puis `MIRA_INSTALL_FROM=$PWD/packaging/out packaging/install.sh --force --yes 2.4.0` ; redémarrer le démon (`systemctl --user restart mira-daemon.service`). Ne pas publier ce paquet : il embarque les identifiants OAuth locaux.
 
-## 7. Nettoyage à faire
+## 7. Nettoyage
 
-- Worktrees et branches locales une fois fusionnées : `feat/SEC-01-audit-securite` (worktree `.claude/worktrees/audit-securite`), puis `feat/SEC-02-plafond-demon-ci-epinglee` (worktree `.claude/worktrees/sec-02`). Ne pas toucher aux `git stash` existants : ils appartiennent à d'autres chantiers (`feat/E-02-html-render`).
+Fait le 2026-11-27 : les branches et worktrees fusionnés (SEC-01 à SEC-07) sont supprimés. Restent volontairement `feat/audit-decisions-agents` (travail non terminé) et `feat/ia-champ-action-etendu`. Ne pas toucher aux `git stash` existants : ils appartiennent à d'autres chantiers (`feat/E-02-html-render`).

@@ -21,7 +21,7 @@ class Reveal extends StatelessWidget {
     switchOutCurve: Curves.easeIn,
     transitionBuilder: (c, a) => SizeTransition(
       sizeFactor: a,
-      axisAlignment: -1,
+      alignment: Alignment.topCenter,
       child: FadeTransition(opacity: a, child: c),
     ),
     layoutBuilder: (current, previous) => Stack(

@@ -7,7 +7,9 @@ import '../data/models.dart';
 import '../state/store.dart';
 import '../theme/app_theme.dart';
 import '../theme/icons.dart';
+import '../theme/motion.dart';
 import 'blinking_underscore.dart';
+import 'mail_departures.dart';
 import 'overlays.dart';
 import 'reveal.dart';
 import 'search_filters_bar.dart';
@@ -104,7 +106,10 @@ class MailsColumn extends StatelessWidget {
               ],
             ),
           ),
-          Reveal(show: s.filtersOpen, child: SearchFiltersBar(padding: hp)),
+          Reveal(
+            show: s.filtersOpen,
+            child: SearchFiltersBar(padding: hp),
+          ),
           Padding(
             padding: EdgeInsets.fromLTRB(hp, 18, hp, 14),
             child: Wrap(
@@ -319,7 +324,15 @@ class MailListView extends StatefulWidget {
 class _MailListViewState extends State<MailListView> {
   final ctl = ScrollController();
   final keys = <String, GlobalKey>{};
+  final departures = DepartureTracker();
   int lastTick = -1;
+
+  /// Retire de la liste une ligne dont la sortie animée est finie.
+  void _departed(String id) {
+    departures.done(id);
+    keys.remove(id);
+    if (mounted) setState(() {});
+  }
 
   @override
   void dispose() {
@@ -385,9 +398,12 @@ class _MailListViewState extends State<MailListView> {
       );
     }
 
-    final groups = <String, List<Mail>>{};
-    for (final m in l) {
-      groups.putIfAbsent(groupOf(m.date), () => []).add(m);
+    final groups = <String, List<ListEntry>>{};
+    final signature =
+        '${s.folder}|${s.label}|${s.pill}|${s.q}|${s.only}|${s.sort}';
+    final reduced = Motion.reduced(context);
+    for (final e in departures.entries(l, signature, !reduced)) {
+      groups.putIfAbsent(groupOf(e.mail.date), () => []).add(e);
     }
     return Scrollbar(
       controller: ctl,
@@ -405,14 +421,21 @@ class _MailListViewState extends State<MailListView> {
                 ),
                 SliverList.list(
                   children: [
-                    for (final (i, m) in e.value.indexed)
+                    for (final (i, r) in e.value.indexed)
                       KeyedSubtree(
-                        key: keys.putIfAbsent(m.id, GlobalKey.new),
-                        child: FadeSlideIn(
-                          delay: Duration(milliseconds: 28 * (i > 7 ? 7 : i)),
-                          from: const Offset(0, 10),
-                          child: MailRow(m, hp: hp),
-                        ),
+                        key: keys.putIfAbsent(r.mail.id, GlobalKey.new),
+                        child: r.leaving
+                            ? LeavingRow(
+                                onDone: () => _departed(r.mail.id),
+                                child: MailRow(r.mail, hp: hp),
+                              )
+                            : FadeSlideIn(
+                                delay: Duration(
+                                  milliseconds: 28 * (i > 7 ? 7 : i),
+                                ),
+                                from: const Offset(0, 10),
+                                child: MailRow(r.mail, hp: hp),
+                              ),
                       ),
                   ],
                 ),

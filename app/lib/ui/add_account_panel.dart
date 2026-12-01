@@ -303,12 +303,20 @@ class _AddAccountPanelState extends State<AddAccountPanel> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       _providerSection(),
-      if (provider != null) ...[
-        _identitySection(),
-        _authSection(),
-        if (provider!.isManual) _serversSection(),
-        _actions(p),
-      ],
+      if (provider != null)
+        FadeSlideIn(
+          key: ValueKey(provider!.name),
+          from: const Offset(0, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _identitySection(),
+              _authSection(),
+              if (provider!.isManual) _serversSection(),
+              _actions(p),
+            ],
+          ),
+        ),
     ],
   );
 

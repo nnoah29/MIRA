@@ -6,6 +6,7 @@ import '../data/models.dart';
 import '../state/store.dart';
 import '../theme/app_theme.dart';
 import '../theme/icons.dart';
+import '../theme/motion.dart';
 import 'native_cover.dart';
 import 'send_time_pop.dart';
 import 'widgets.dart';
@@ -106,8 +107,8 @@ class _PopBox extends StatelessWidget {
     final p = context.pal;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 120),
-      curve: Curves.easeOut,
+      duration: Motion.of(context, const Duration(milliseconds: 160)),
+      curve: Motion.settle,
       builder: (_, t, c) => Opacity(
         opacity: t,
         child: Transform.translate(offset: Offset(0, -4 * (1 - t)), child: c),
@@ -436,7 +437,8 @@ class _ToastView extends StatelessWidget {
     final fg = t.err ? p.onAccent : p.toastFg;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: t.out ? 0 : 1),
-      duration: Duration(milliseconds: t.out ? 250 : 200),
+      duration: Motion.of(context, Duration(milliseconds: t.out ? 250 : 300)),
+      curve: t.out ? Curves.easeIn : Motion.settle,
       builder: (_, v, child) => Opacity(
         opacity: v,
         child: Transform.translate(

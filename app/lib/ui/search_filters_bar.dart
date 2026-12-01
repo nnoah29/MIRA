@@ -8,6 +8,7 @@ import '../theme/app_theme.dart';
 import '../theme/icons.dart';
 import 'overlays.dart';
 import 'widgets.dart';
+import '../theme/motion.dart';
 
 String _periodName(SearchPeriod p) => switch (p) {
   SearchPeriod.any => t('Toute période'),
@@ -236,7 +237,7 @@ class _Toggle extends StatelessWidget {
       builder: (_, h) {
         final fg = on ? p.accent : (h ? p.text : p.muted);
         return AnimatedContainer(
-          duration: const Duration(milliseconds: 130),
+          duration: Motion.hover,
           padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6.25),
           decoration: BoxDecoration(
             color: on ? p.accentSoft : null,

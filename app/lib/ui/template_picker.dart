@@ -4,12 +4,13 @@ import '../engine/template_admin.dart';
 import '../i18n/i18n.dart';
 import '../theme/app_theme.dart';
 import 'widgets.dart';
+import 'mira_dialog.dart';
 
 /// Sélecteur de modèle avec recherche par nom ; rend le modèle choisi, ou `null` si l'on ferme.
 Future<EngineTemplate?> showTemplatePicker(
   BuildContext context,
   List<EngineTemplate> templates,
-) => showDialog<EngineTemplate>(
+) => showMiraDialog<EngineTemplate>(
   context: context,
   builder: (_) => _TemplatePicker(templates),
 );

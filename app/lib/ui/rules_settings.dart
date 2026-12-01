@@ -14,6 +14,7 @@ import 'rules_file_flow.dart';
 import 'import_dialog.dart';
 import '../theme/icons.dart';
 import 'widgets.dart';
+import 'mira_dialog.dart';
 
 /// Règles « condition → action » : liste réordonnable, activation, édition, suppression.
 class RulesSettings extends StatefulWidget {
@@ -203,7 +204,7 @@ class _RulesSettingsState extends State<RulesSettings> {
 
   Future<void> _confirmDelete(Rule rule) async {
     final p = context.pal;
-    final ok = await showDialog<bool>(
+    final ok = await showMiraDialog<bool>(
       context: context,
       builder: (c) => Dialog(
         backgroundColor: p.bgSide,

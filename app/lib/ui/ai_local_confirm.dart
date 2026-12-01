@@ -7,6 +7,7 @@ import '../i18n/i18n.dart';
 import '../theme/app_theme.dart';
 import 'ai_local_text.dart';
 import 'widgets.dart';
+import 'mira_dialog.dart';
 
 /// Montre la confirmation ; rend `true` quand l'utilisateur accepte de télécharger.
 Future<bool> confirmLocalInstall(
@@ -14,7 +15,7 @@ Future<bool> confirmLocalInstall(
   LocalModelStatus model, {
   required bool serverInstalled,
 }) async {
-  final accepted = await showDialog<bool>(
+  final accepted = await showMiraDialog<bool>(
     context: context,
     barrierDismissible: false,
     builder: (dialog) {

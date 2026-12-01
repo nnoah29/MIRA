@@ -26,6 +26,7 @@ import '../data/documents.dart';
 import 'viewer.dart';
 import 'widgets.dart';
 import '../i18n/i18n.dart';
+import 'mira_dialog.dart';
 
 Map<String, String> get _titles => {
   'new': t('Nouveau message'),
@@ -185,7 +186,7 @@ class _ComposerState extends State<Composer> {
   Future<void> _link() async {
     final p = context.pal;
     final ctl = TextEditingController(text: 'https://');
-    final ok = await showDialog<bool>(
+    final ok = await showMiraDialog<bool>(
       context: context,
       builder: (ctx) => Dialog(
         backgroundColor: p.bgSide,

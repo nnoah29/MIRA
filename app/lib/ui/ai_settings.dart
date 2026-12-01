@@ -17,6 +17,7 @@ import 'ai_provider_family.dart';
 import 'ai_provider_panel.dart';
 import 'ai_provider_tabs.dart';
 import 'rule_widgets.dart';
+import 'widgets.dart';
 
 /// Section des réglages qui gère les connexions aux services d'IA.
 class AiSettings extends StatefulWidget {
@@ -172,7 +173,14 @@ class _AiSettingsState extends State<AiSettings> {
             ),
           AiHistorySection(state: history, onCleared: widget.onHistoryCleared),
           _switch(),
-          if (showJournal) _journal() else ..._providers(),
+          FadeSlideIn(
+            key: ValueKey(showJournal),
+            from: const Offset(0, 6),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [if (showJournal) _journal() else ..._providers()],
+            ),
+          ),
         ],
       ),
     );

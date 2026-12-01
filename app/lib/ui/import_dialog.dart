@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../i18n/i18n.dart';
 import '../theme/app_theme.dart';
 import 'widgets.dart';
+import 'mira_dialog.dart';
 
 export 'import_report.dart';
 
@@ -38,7 +39,7 @@ Future<bool?> showImportOptionsDialog(
   required String title,
   required String note,
   required String replaceLabel,
-}) => showDialog<bool>(
+}) => showMiraDialog<bool>(
   context: context,
   builder: (_) =>
       _ImportOptions(title: title, note: note, replaceLabel: replaceLabel),

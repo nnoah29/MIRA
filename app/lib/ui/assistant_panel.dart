@@ -263,18 +263,22 @@ class _AssistantPanelState extends State<AssistantPanel> {
           ),
         if (showHistory)
           Expanded(
-            child: ChatHistoryView(
-              state: s.history,
-              currentId: s.chatCtl.conversationId,
-              busy: s.busy,
-              grid: s.historyGrid,
-              onLayout: (grid) =>
-                  s.setSetting('historyView', grid ? 'grid' : 'list'),
-              onOpen: (id) => _openConversation(s, id),
-              onCurrentRemoved: s.chatCtl.startNew,
-              onSettings: s.source == null
-                  ? null
-                  : () => s.showView(PaneView.settings),
+            child: FadeSlideIn(
+              key: const ValueKey('history'),
+              from: const Offset(0, 6),
+              child: ChatHistoryView(
+                state: s.history,
+                currentId: s.chatCtl.conversationId,
+                busy: s.busy,
+                grid: s.historyGrid,
+                onLayout: (grid) =>
+                    s.setSetting('historyView', grid ? 'grid' : 'list'),
+                onOpen: (id) => _openConversation(s, id),
+                onCurrentRemoved: s.chatCtl.startNew,
+                onSettings: s.source == null
+                    ? null
+                    : () => s.showView(PaneView.settings),
+              ),
             ),
           )
         else ...[

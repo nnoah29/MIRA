@@ -4,6 +4,7 @@ import '../data/format.dart';
 import '../data/models.dart';
 import '../theme/app_theme.dart';
 import '../theme/icons.dart';
+import '../theme/motion.dart';
 
 /// Zone interactive avec survol (équivalent d'un `button:hover`).
 class Hov extends StatefulWidget {
@@ -176,7 +177,7 @@ class Btn extends StatelessWidget {
           ],
         );
         child = AnimatedContainer(
-          duration: const Duration(milliseconds: 130),
+          duration: Motion.hover,
           padding:
               padding ??
               (iconOnly
@@ -263,7 +264,7 @@ class IBtn extends StatelessWidget {
       tipTrigger: tipTrigger,
       press: true,
       builder: (_, h) => AnimatedContainer(
-        duration: const Duration(milliseconds: 130),
+        duration: Motion.hover,
         width: box,
         height: box,
         alignment: Alignment.center,

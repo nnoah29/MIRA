@@ -30,4 +30,4 @@ Vocabulaire repris du projet JLS_facturation (`globals.css`) et traduit en Flutt
 - **D-M4 Migration prudente des durées.** Seules les durées d'animation égales à 130, 150 et 250 ms passent aux tokens ; les autres littéraux (timers, anti-rebond, durées propres à un geste) restent tels quels pour ne pas changer le comportement.
 - **D-M5 Animations réduites.** Respectées par les briques nouvelles et par `PaneSwitcher`, menus et toasts ; les transitions de couleur au survol restent actives (pas de déplacement).
 - **D-M6 Changement de dossier.** Les lignes de la nouvelle liste entrent déjà en cascade (`FadeSlideIn`) : aucun changement.
-- **Hors périmètre.** `draft_ai_controller_test` échoue déjà sur `dev` (sans lien avec ce chantier).
+- **Vérification.** Suite Flutter complète : 1378 réussis, 16 ignorés, 1 échec (`draft_ai_controller_test`, déjà rouge sur `dev`, sans lien avec ce chantier). `./ci.sh` (Rust, normes, architecture) n'a pas tourné : à lancer sur accord.

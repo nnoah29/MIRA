@@ -157,7 +157,7 @@ class MailsColumn extends StatelessWidget {
                       final on = s.pill == k;
                       final fg = on ? p.accent : (h ? p.text : p.muted);
                       return AnimatedContainer(
-                        duration: const Duration(milliseconds: 130),
+                        duration: Motion.hover,
                         padding: const EdgeInsets.symmetric(
                           horizontal: 11,
                           vertical: 6.25,
@@ -619,7 +619,7 @@ class MailRow extends StatelessWidget {
         final bg = isSel ? p.surface2 : (h ? p.surface : Colors.transparent);
         final ring = isSel ? p.surface2 : (h ? p.surface : p.bg);
         return AnimatedContainer(
-          duration: const Duration(milliseconds: 130),
+          duration: Motion.hover,
           padding: EdgeInsets.fromLTRB(hp, dense ? 8 : 14, hp, dense ? 8 : 14),
           decoration: BoxDecoration(
             color: bg,

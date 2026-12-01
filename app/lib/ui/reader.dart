@@ -20,6 +20,7 @@ import 'original_dialog.dart';
 import 'widgets.dart';
 import '../i18n/i18n.dart';
 import 'mira_dialog.dart';
+import '../theme/motion.dart';
 
 class Reader extends StatefulWidget {
   final Mail mail;
@@ -404,7 +405,7 @@ class _Thread extends StatelessWidget {
     final nativeBody = usesWebView(msg.htmlRaw, s.htmlMode);
     Widget chev(bool folded) => AnimatedRotation(
       turns: folded ? -.25 : 0,
-      duration: const Duration(milliseconds: 150),
+      duration: Motion.fast,
       child: Ico('chev', size: 14, color: p.dim),
     );
 
@@ -701,7 +702,7 @@ class _DeckFadeState extends State<_DeckFade>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 150),
+    duration: Motion.fast,
     value: 1,
   );
 

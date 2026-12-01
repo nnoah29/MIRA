@@ -6,6 +6,7 @@ class Motion {
 
   static const Curve settle = Cubic(0.16, 1, 0.3, 1);
   static const Curve ease = Curves.easeOut;
+  static const Duration hover = Duration(milliseconds: 130);
   static const Duration fast = Duration(milliseconds: 150);
   static const Duration base = Duration(milliseconds: 250);
   static const Duration slow = Duration(milliseconds: 350);

@@ -10,6 +10,7 @@ import 'mira_logo.dart';
 import 'overlays.dart';
 import 'widgets.dart';
 import '../i18n/i18n.dart';
+import '../theme/motion.dart';
 
 class Sidebar extends StatelessWidget {
   final double width;
@@ -230,7 +231,7 @@ class _NavItem extends StatelessWidget {
       builder: (_, h) {
         final fg = on || h ? p.text : p.muted;
         return AnimatedContainer(
-          duration: const Duration(milliseconds: 130),
+          duration: Motion.hover,
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8.25),
           decoration: BoxDecoration(
             color: on ? p.surface2 : (h ? p.surface : Colors.transparent),
@@ -350,7 +351,7 @@ class Topbar extends StatelessWidget {
               onTap: () => showAccountPop(ctx),
               tip: t('Changer de compte'),
               builder: (_, h) => AnimatedContainer(
-                duration: const Duration(milliseconds: 130),
+                duration: Motion.hover,
                 padding: EdgeInsets.symmetric(
                   horizontal: wide ? 12 : 8,
                   vertical: 7,

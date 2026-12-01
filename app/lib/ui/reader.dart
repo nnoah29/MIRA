@@ -19,6 +19,7 @@ import 'viewer.dart';
 import 'original_dialog.dart';
 import 'widgets.dart';
 import '../i18n/i18n.dart';
+import 'mira_dialog.dart';
 
 class Reader extends StatefulWidget {
   final Mail mail;
@@ -568,7 +569,7 @@ Future<void> _confirmUnsubscribe(BuildContext context, Mail mail) async {
   final u = s.unsubFor(mail);
   if (u == null) return;
   final name = s.shown(mail.from);
-  final ok = await showDialog<bool>(
+  final ok = await showMiraDialog<bool>(
     context: context,
     builder: (ctx) => Dialog(
       backgroundColor: p.bgSide,

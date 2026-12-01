@@ -8,13 +8,14 @@ import '../theme/app_theme.dart';
 import 'ai_kind_names.dart';
 import 'rule_widgets.dart';
 import 'widgets.dart';
+import 'mira_dialog.dart';
 
 /// Demande l'accord de l'utilisateur pour envoyer ses textes à [providerName] (et à la machine [host] si l'adresse est libre) ; rend les types de contenu cochés, `null` s'il refuse ou ferme.
 Future<List<String>?> showAiConsentDialog(
   BuildContext context,
   String providerName, {
   String? host,
-}) => showDialog<List<String>>(
+}) => showMiraDialog<List<String>>(
   context: context,
   builder: (d) => _ConsentDialog(providerName: providerName, host: host),
 );

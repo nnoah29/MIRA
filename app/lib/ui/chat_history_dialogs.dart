@@ -7,10 +7,11 @@ import '../i18n/i18n.dart';
 import '../state/chat_conversation.dart';
 import '../theme/app_theme.dart';
 import 'widgets.dart';
+import 'mira_dialog.dart';
 
 /// Demande le nouveau titre ; rend le texte rogné, ou `null` si l'utilisateur annule.
 Future<String?> showRenameDialog(BuildContext context, String current) =>
-    showDialog<String>(
+    showMiraDialog<String>(
       context: context,
       builder: (_) => _RenameDialog(current),
     );
@@ -44,7 +45,7 @@ Future<bool> showConfirmDialog(
   required String body,
   required String action,
 }) async {
-  final ok = await showDialog<bool>(
+  final ok = await showMiraDialog<bool>(
     context: context,
     builder: (d) => DialogShell(
       title: title,

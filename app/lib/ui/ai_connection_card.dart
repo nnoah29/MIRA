@@ -11,6 +11,7 @@ import 'ai_model_picker.dart';
 import 'ai_privacy_section.dart';
 import 'account_form_widgets.dart';
 import 'widgets.dart';
+import 'mira_dialog.dart';
 
 /// Nom du fournisseur tel que l'app l'affiche (le fournisseur libre se présente comme « Autre »).
 String aiProviderTitle(AiProviderInfo p) =>
@@ -60,7 +61,7 @@ class _AiConnectionCardState extends State<AiConnectionCard> {
 
   Future<void> _confirmDelete() async {
     final p = context.pal;
-    final ok = await showDialog<bool>(
+    final ok = await showMiraDialog<bool>(
       context: context,
       builder: (d) => Dialog(
         backgroundColor: p.bgSide,

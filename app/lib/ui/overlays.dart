@@ -10,6 +10,7 @@ import 'native_cover.dart';
 import 'send_time_pop.dart';
 import 'widgets.dart';
 import '../i18n/i18n.dart';
+import 'mira_dialog.dart';
 
 // ============================ Popovers ============================
 
@@ -821,7 +822,7 @@ Future<void> showAddAccountDialog(BuildContext context) async {
   final s = context.read<MailStore>();
   final name = TextEditingController();
   final email = TextEditingController();
-  await showDialog<void>(
+  await showMiraDialog<void>(
     context: context,
     builder: (ctx) {
       final p = ctx.pal;

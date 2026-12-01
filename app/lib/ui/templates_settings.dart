@@ -9,6 +9,7 @@ import '../state/templates.dart';
 import '../theme/app_theme.dart';
 import 'template_editor.dart';
 import 'widgets.dart';
+import 'mira_dialog.dart';
 
 /// Modèles de messages : liste, création, modification et suppression.
 class TemplatesSettings extends StatefulWidget {
@@ -80,7 +81,7 @@ class _TemplatesSettingsState extends State<TemplatesSettings> {
 
   Future<void> _confirmDelete(EngineTemplate template) async {
     final p = context.pal;
-    final ok = await showDialog<bool>(
+    final ok = await showMiraDialog<bool>(
       context: context,
       builder: (c) => Dialog(
         backgroundColor: p.bgSide,

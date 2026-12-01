@@ -6,13 +6,14 @@ import '../i18n/i18n.dart';
 import '../theme/app_theme.dart';
 import 'chat_history_dialogs.dart';
 import 'widgets.dart';
+import 'mira_dialog.dart';
 
 /// Taille maximale d'un souvenir, en caractères, comme le moteur.
 const memoryTextMax = 1000;
 
 /// Demande le nouveau texte du souvenir ; rend le texte rogné, ou `null` si l'utilisateur annule.
 Future<String?> showEditMemoryDialog(BuildContext context, String current) =>
-    showDialog<String>(
+    showMiraDialog<String>(
       context: context,
       builder: (_) => _EditMemoryDialog(current),
     );

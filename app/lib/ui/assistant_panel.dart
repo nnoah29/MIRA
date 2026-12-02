@@ -7,12 +7,15 @@ import '../state/assistant.dart';
 import '../state/store.dart';
 import '../voice/voice_services.dart';
 import 'mic_button.dart';
+import 'push_to_talk_space.dart';
 import 'voice_problem.dart';
 import '../theme/app_theme.dart';
 import '../theme/icons.dart';
 import 'ai_consent_dialog.dart';
 import 'ai_content_dialog.dart';
 import 'chat_action_card.dart';
+import 'chat_attach_chips.dart';
+import 'chat_attach_popup.dart';
 import 'chat_memory_card.dart';
 import 'chat_draft_card.dart';
 import 'chat_history_view.dart';
@@ -22,6 +25,7 @@ import 'chat_sources.dart';
 import 'chat_tool_chips.dart';
 import 'mail_ref.dart';
 import 'demo_banner.dart';
+import 'overlays.dart';
 import 'widgets.dart';
 import '../i18n/i18n.dart';
 
@@ -68,6 +72,14 @@ class _AssistantPanelState extends State<AssistantPanel> {
     if (!mounted) return s.chatCtl.declineContent();
     await _askContent(s);
   }
+
+  /// Ouvre ou ferme le popover de jonction, ancré sur le bouton « + » ; il se ferme d'un clic à côté.
+  void _toggleAttach(BuildContext anchor, MailStore s) => Pops.show(
+    anchor,
+    'chat-attach',
+    (ctx, close) => ChatAttachPopup(store: s, close: close),
+    maxWidth: 420,
+  );
 
   /// Affiche ou masque la liste des conversations ; elle se relit à chaque ouverture.
   void _toggleHistory(MailStore s) {
@@ -149,51 +161,6 @@ class _AssistantPanelState extends State<AssistantPanel> {
     }
   }
 
-  /// Texte du bandeau de contexte : sujet du mail ouvert, mail retiré ou aucun message.
-  String _ctxLabel(MailStore s, String? subject) {
-    if (subject == null) {
-      return t(
-        ' · aucun message sélectionné. Clique sur un mail dans la liste.',
-      );
-    }
-    return s.ctxDropped
-        ? t(' · retiré : l’assistant ne voit pas ce mail.')
-        : ' · $subject';
-  }
-
-  /// Boutons du bandeau : ouvrir ou retirer le contexte, ou le rétablir une fois retiré.
-  List<Widget> _ctxActions(MailStore s, bool hasMail) {
-    if (!hasMail) return const [];
-    const pad = EdgeInsets.symmetric(horizontal: 10, vertical: 6);
-    if (s.ctxDropped) {
-      return [
-        Btn(
-          key: const ValueKey('ctx-restore'),
-          label: t('Rétablir'),
-          padding: pad,
-          fontSize: 9.5,
-          onTap: s.restoreCtx,
-        ),
-      ];
-    }
-    return [
-      Btn(
-        key: const ValueKey('ctx-open'),
-        label: t('Ouvrir'),
-        padding: pad,
-        fontSize: 9.5,
-        onTap: s.openCtx,
-      ),
-      const SizedBox(width: 6),
-      IBtn(
-        'x',
-        key: const ValueKey('ctx-drop'),
-        tip: t('Retirer le contexte'),
-        onTap: s.dropCtx,
-      ),
-    ];
-  }
-
   @override
   Widget build(BuildContext context) {
     final s = context.watch<MailStore>();
@@ -201,7 +168,6 @@ class _AssistantPanelState extends State<AssistantPanel> {
     final w = MediaQuery.sizeOf(context).width;
     final narrow = w <= 1100;
     final hp = narrow ? 16.0 : 32.0;
-    final m = s.byId(s.open);
     final demo = s.chatCtl.demo;
 
     // Défilement automatique en bas à chaque mise à jour du fil.
@@ -297,49 +263,26 @@ class _AssistantPanelState extends State<AssistantPanel> {
           ),
         if (showHistory)
           Expanded(
-            child: ChatHistoryView(
-              state: s.history,
-              currentId: s.chatCtl.conversationId,
-              busy: s.busy,
-              grid: s.historyGrid,
-              onLayout: (grid) =>
-                  s.setSetting('historyView', grid ? 'grid' : 'list'),
-              onOpen: (id) => _openConversation(s, id),
-              onCurrentRemoved: s.chatCtl.startNew,
-              onSettings: s.source == null
-                  ? null
-                  : () => s.showView(PaneView.settings),
+            child: FadeSlideIn(
+              key: const ValueKey('history'),
+              from: const Offset(0, 6),
+              child: ChatHistoryView(
+                state: s.history,
+                currentId: s.chatCtl.conversationId,
+                busy: s.busy,
+                grid: s.historyGrid,
+                onLayout: (grid) =>
+                    s.setSetting('historyView', grid ? 'grid' : 'list'),
+                onOpen: (id) => _openConversation(s, id),
+                onCurrentRemoved: s.chatCtl.startNew,
+                onSettings: s.source == null
+                    ? null
+                    : () => s.showView(PaneView.settings),
+              ),
             ),
           )
         else ...[
           ..._historyNotes(s, hp),
-          Container(
-            margin: EdgeInsets.fromLTRB(hp, 4, hp, 0),
-            child: DashedBox(
-              color: p.line,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              child: Row(
-                children: [
-                  KeyedSubtree(
-                    key: const ValueKey('ctx-icon'),
-                    child: Ico('inbox', color: p.muted),
-                  ),
-                  const SizedBox(width: 12),
-                  Mono(t('Contexte'), color: p.accent, height: null),
-                  Expanded(
-                    child: Text(
-                      _ctxLabel(s, m?.subject),
-                      key: const ValueKey('ctx-text'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Fonts.sans(size: 14, color: p.muted),
-                    ),
-                  ),
-                  ..._ctxActions(s, m != null),
-                ],
-              ),
-            ),
-          ),
           Expanded(
             child: ListView(
               controller: thread,
@@ -402,7 +345,12 @@ class _AssistantPanelState extends State<AssistantPanel> {
               ],
             ),
           ),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: hp),
+            child: ChatAttachChips(store: s),
+          ),
           Container(
+            key: const ValueKey('chat-input-box'),
             margin: EdgeInsets.fromLTRB(hp, 0, hp, 24),
             decoration: BoxDecoration(
               color: p.surface,
@@ -421,20 +369,25 @@ class _AssistantPanelState extends State<AssistantPanel> {
                       const SingleActivator(LogicalKeyboardKey.enter): () =>
                           _send(s),
                     },
-                    child: TextField(
-                      controller: input,
-                      focusNode: focus,
-                      minLines: 2,
-                      maxLines: 2,
-                      cursorColor: p.accent,
-                      cursorWidth: 1,
-                      style: Fonts.sans(size: 15, color: p.text),
-                      decoration: InputDecoration(
-                        isDense: true,
-                        border: InputBorder.none,
-                        contentPadding: EdgeInsets.zero,
-                        hintText: t('Demande quelque chose à l’assistant…'),
-                        hintStyle: Fonts.sans(size: 15, color: p.dim),
+                    child: PushToTalkSpace(
+                      target: input,
+                      onProblem: (problem) =>
+                          reportVoiceProblem(context, problem),
+                      child: TextField(
+                        controller: input,
+                        focusNode: focus,
+                        minLines: 2,
+                        maxLines: 2,
+                        cursorColor: p.accent,
+                        cursorWidth: 1,
+                        style: Fonts.sans(size: 15, color: p.text),
+                        decoration: InputDecoration(
+                          isDense: true,
+                          border: InputBorder.none,
+                          contentPadding: EdgeInsets.zero,
+                          hintText: t('Demande quelque chose à l’assistant…'),
+                          hintStyle: Fonts.sans(size: 15, color: p.dim),
+                        ),
                       ),
                     ),
                   ),
@@ -446,6 +399,15 @@ class _AssistantPanelState extends State<AssistantPanel> {
                   ),
                   child: Row(
                     children: [
+                      Builder(
+                        builder: (anchor) => IBtn(
+                          'plus',
+                          key: const ValueKey('chat-attach'),
+                          tip: t('Joindre'),
+                          onTap: () => _toggleAttach(anchor, s),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
                       Ico('spark', size: 13, color: p.dim),
                       const SizedBox(width: 8),
                       Mono(
@@ -548,6 +510,8 @@ class _Bubble extends StatelessWidget {
                   height: null,
                 ),
               ),
+              if (me && msg.attachments.isNotEmpty)
+                ChatSentAttachments(attachments: msg.attachments),
               if (shown.isNotEmpty)
                 Text.rich(
                   TextSpan(

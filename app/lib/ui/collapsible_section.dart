@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../theme/icons.dart';
 import 'widgets.dart';
+import '../theme/motion.dart';
 
 /// Section d'une page de réglages dont le titre bascule l'affichage du contenu.
 class CollapsibleSection extends StatefulWidget {
@@ -53,7 +54,7 @@ class _CollapsibleSectionState extends State<CollapsibleSection> {
                 ),
                 AnimatedRotation(
                   turns: open ? .5 : 0,
-                  duration: const Duration(milliseconds: 150),
+                  duration: Motion.fast,
                   child: Ico('chev', color: p.muted),
                 ),
               ],

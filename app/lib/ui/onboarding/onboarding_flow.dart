@@ -13,6 +13,7 @@ import 'step_notifications.dart';
 import 'step_privacy.dart';
 import 'step_ready.dart';
 import 'step_welcome.dart';
+import '../../theme/motion.dart';
 
 /// Page de l'étape ; les étapes pas encore écrites ne montrent rien.
 Widget stepPage(OnboardingStep step, OnboardingController c) => switch (step) {
@@ -68,7 +69,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
           showNext: step != OnboardingStep.ready,
           nextLabel: _nextLabel(step),
           child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 250),
+            duration: Motion.base,
             child: KeyedSubtree(
               key: ValueKey(step),
               child: stepPage(step, _controller),

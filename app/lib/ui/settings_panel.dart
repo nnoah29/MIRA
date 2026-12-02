@@ -24,6 +24,7 @@ import 'rules_settings.dart';
 import 'voice_settings.dart';
 import 'widgets.dart';
 import '../i18n/i18n.dart';
+import '../theme/motion.dart';
 
 /// Couleurs principales proposées (valeurs du thème sombre ; le thème clair en dérive).
 List<(String, String)> get accentPresets => <(String, String)>[
@@ -158,7 +159,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
               builder: (_, h) {
                 final on = cur == opts[i].$1;
                 return AnimatedContainer(
-                  duration: const Duration(milliseconds: 130),
+                  duration: Motion.hover,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 14,
                     vertical: 8,
@@ -251,7 +252,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
                           builder: (_, h) {
                             final on = s.lang == l;
                             return AnimatedContainer(
-                              duration: const Duration(milliseconds: 130),
+                              duration: Motion.hover,
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 14,
                                 vertical: 8,
@@ -392,7 +393,6 @@ class _SettingsPanelState extends State<SettingsPanel> {
                   ('0', t('Confortable')),
                   ('1', t('Compacte')),
                 ], s.dense ? '1' : '0'),
-                last: !webViewEnabled,
               ),
               if (webViewEnabled)
                 srow(
@@ -405,8 +405,19 @@ class _SettingsPanelState extends State<SettingsPanel> {
                     ('web', t('Vue web')),
                     ('widgets', t('Widgets')),
                   ], s.htmlMode.code),
-                  last: true,
                 ),
+              srow(
+                t('Images animées (GIF)'),
+                t(
+                  'Figées : la première image seulement, sans consommer de processeur. Au survol : animées sous la souris. Animées : toujours en mouvement, même fenêtre au repos.',
+                ),
+                seg('gifPlayback', [
+                  ('off', t('Figées')),
+                  ('hover', t('Au survol')),
+                  ('always', t('Animées')),
+                ], s.gifPlayback.code),
+                last: true,
+              ),
             ]),
             1 => box([
               if (s.source == null)
@@ -558,7 +569,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
                       builder: (_, h) {
                         final on = tab == i;
                         return AnimatedContainer(
-                          duration: const Duration(milliseconds: 130),
+                          duration: Motion.hover,
                           padding: const EdgeInsets.fromLTRB(2, 10, 2, 11),
                           margin: const EdgeInsets.only(right: 28),
                           decoration: BoxDecoration(
@@ -656,7 +667,7 @@ class _AccentPickerState extends State<_AccentPicker> {
               final c = s.wallPal!.accent;
               final on = cur == 'auto';
               return AnimatedContainer(
-                duration: const Duration(milliseconds: 130),
+                duration: Motion.hover,
                 width: 34,
                 height: 34,
                 padding: const EdgeInsets.all(3),
@@ -692,7 +703,7 @@ class _AccentPickerState extends State<_AccentPicker> {
               final c = Color(0xFF000000 | int.parse(h, radix: 16));
               final on = cur == h;
               return AnimatedContainer(
-                duration: const Duration(milliseconds: 130),
+                duration: Motion.hover,
                 width: 34,
                 height: 34,
                 padding: const EdgeInsets.all(3),

@@ -11,6 +11,7 @@ import '../state/ai_journal_state.dart';
 import '../theme/app_theme.dart';
 import 'ai_kind_names.dart';
 import 'widgets.dart';
+import 'mira_dialog.dart';
 
 /// Issue d'une génération dans la langue active : les issues propres au journal, sinon le texte du code d'erreur.
 String aiOutcomeText(String outcome) => switch (outcome) {
@@ -54,7 +55,7 @@ class AiJournalView extends StatelessWidget {
   });
 
   Future<void> _confirmClear(BuildContext context) async {
-    final ok = await showDialog<bool>(
+    final ok = await showMiraDialog<bool>(
       context: context,
       builder: (d) => _ClearDialog(onChoose: (v) => Navigator.pop(d, v)),
     );

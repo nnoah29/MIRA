@@ -7,6 +7,7 @@ import '../i18n/i18n.dart';
 import '../theme/app_theme.dart';
 import 'ai_connection_card.dart';
 import 'widgets.dart';
+import 'mira_dialog.dart';
 
 /// Montre l'avertissement ; rend `true` quand l'utilisateur accepte de continuer.
 Future<bool> confirmSessionLogin(
@@ -14,7 +15,7 @@ Future<bool> confirmSessionLogin(
   AiProviderInfo provider,
 ) async {
   final name = aiProviderTitle(provider);
-  final accepted = await showDialog<bool>(
+  final accepted = await showMiraDialog<bool>(
     context: context,
     barrierDismissible: false,
     builder: (dialog) {

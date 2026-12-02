@@ -6,10 +6,12 @@ import '../data/models.dart';
 import '../state/store.dart';
 import '../theme/app_theme.dart';
 import '../theme/icons.dart';
+import '../theme/motion.dart';
 import 'native_cover.dart';
 import 'send_time_pop.dart';
 import 'widgets.dart';
 import '../i18n/i18n.dart';
+import 'mira_dialog.dart';
 
 // ============================ Popovers ============================
 
@@ -105,8 +107,8 @@ class _PopBox extends StatelessWidget {
     final p = context.pal;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 120),
-      curve: Curves.easeOut,
+      duration: Motion.of(context, const Duration(milliseconds: 160)),
+      curve: Motion.settle,
       builder: (_, t, c) => Opacity(
         opacity: t,
         child: Transform.translate(offset: Offset(0, -4 * (1 - t)), child: c),
@@ -435,7 +437,8 @@ class _ToastView extends StatelessWidget {
     final fg = t.err ? p.onAccent : p.toastFg;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: t.out ? 0 : 1),
-      duration: Duration(milliseconds: t.out ? 250 : 200),
+      duration: Motion.of(context, Duration(milliseconds: t.out ? 250 : 300)),
+      curve: t.out ? Curves.easeIn : Motion.settle,
       builder: (_, v, child) => Opacity(
         opacity: v,
         child: Transform.translate(
@@ -519,74 +522,78 @@ class HelpModal extends StatelessWidget {
     return Positioned.fill(
       child: CoversNativeViews(
         modal: true,
-        child: GestureDetector(
-          onTap: s.closeHelp,
-          child: Container(
-            color: const Color(0x8c000000),
-            alignment: Alignment.center,
-            child: GestureDetector(
-              onTap: () {},
-              child: FadeSlideIn(
-                from: const Offset(0, 14),
-                child: Material(
-                  type: MaterialType.transparency,
-                  child: Container(
-                    width: (w * .92).clamp(0, 560).toDouble(),
-                    padding: const EdgeInsets.all(28),
-                    decoration: BoxDecoration(
-                      color: p.bgSide,
-                      border: Border.all(color: p.line),
-                    ),
-                    child: SingleChildScrollView(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 18),
-                            child: Text(
-                              t('RACCOURCIS CLAVIER'),
-                              style: Fonts.display(size: 28, color: p.text),
+        child: FadeSlideIn(
+          from: Offset.zero,
+          duration: Motion.fast,
+          child: GestureDetector(
+            onTap: s.closeHelp,
+            child: Container(
+              color: const Color(0x8c000000),
+              alignment: Alignment.center,
+              child: GestureDetector(
+                onTap: () {},
+                child: FadeSlideIn(
+                  from: const Offset(0, 14),
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: Container(
+                      width: (w * .92).clamp(0, 560).toDouble(),
+                      padding: const EdgeInsets.all(28),
+                      decoration: BoxDecoration(
+                        color: p.bgSide,
+                        border: Border.all(color: p.line),
+                      ),
+                      child: SingleChildScrollView(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 18),
+                              child: Text(
+                                t('RACCOURCIS CLAVIER'),
+                                style: Fonts.display(size: 28, color: p.text),
+                              ),
                             ),
-                          ),
-                          Table(
-                            defaultColumnWidth: const IntrinsicColumnWidth(),
-                            columnWidths: const {1: FlexColumnWidth()},
-                            defaultVerticalAlignment:
-                                TableCellVerticalAlignment.middle,
-                            children: [
-                              for (final (k, d) in rows)
-                                TableRow(
-                                  children: [
-                                    Padding(
-                                      padding: const EdgeInsets.only(
-                                        right: 22,
-                                        bottom: 10,
-                                      ),
-                                      child: Align(
-                                        alignment: Alignment.centerLeft,
-                                        child: Kbd(k),
-                                      ),
-                                    ),
-                                    Padding(
-                                      padding: const EdgeInsets.only(
-                                        bottom: 10,
-                                      ),
-                                      child: Text(
-                                        d,
-                                        style: Fonts.sans(
-                                          size: 14.5,
-                                          color: p.muted,
+                            Table(
+                              defaultColumnWidth: const IntrinsicColumnWidth(),
+                              columnWidths: const {1: FlexColumnWidth()},
+                              defaultVerticalAlignment:
+                                  TableCellVerticalAlignment.middle,
+                              children: [
+                                for (final (k, d) in rows)
+                                  TableRow(
+                                    children: [
+                                      Padding(
+                                        padding: const EdgeInsets.only(
+                                          right: 22,
+                                          bottom: 10,
+                                        ),
+                                        child: Align(
+                                          alignment: Alignment.centerLeft,
+                                          child: Kbd(k),
                                         ),
                                       ),
-                                    ),
-                                  ],
-                                ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-                          Btn(label: t('Fermer'), onTap: s.closeHelp),
-                        ],
+                                      Padding(
+                                        padding: const EdgeInsets.only(
+                                          bottom: 10,
+                                        ),
+                                        child: Text(
+                                          d,
+                                          style: Fonts.sans(
+                                            size: 14.5,
+                                            color: p.muted,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
+                            Btn(label: t('Fermer'), onTap: s.closeHelp),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -821,7 +828,7 @@ Future<void> showAddAccountDialog(BuildContext context) async {
   final s = context.read<MailStore>();
   final name = TextEditingController();
   final email = TextEditingController();
-  await showDialog<void>(
+  await showMiraDialog<void>(
     context: context,
     builder: (ctx) {
       final p = ctx.pal;

@@ -9,6 +9,7 @@ import 'label_map_button.dart';
 import 'labels_settings.dart' show nextLabelColor;
 import 'rule_widgets.dart';
 import 'widgets.dart';
+import 'mira_dialog.dart';
 
 /// Modification d'un ou plusieurs réglages d'un libellé.
 typedef LabelSet = Future<void> Function({
@@ -48,7 +49,7 @@ class LabelRow extends StatelessWidget {
   Future<void> _askRename(BuildContext context) async {
     final p = context.pal;
     final ctl = TextEditingController(text: label.name);
-    final to = await showDialog<String>(
+    final to = await showMiraDialog<String>(
       context: context,
       builder: (c) => Dialog(
         backgroundColor: p.bgSide,
@@ -100,7 +101,7 @@ class LabelRow extends StatelessWidget {
 
   Future<void> _askDelete(BuildContext context) async {
     final p = context.pal;
-    final ok = await showDialog<bool>(
+    final ok = await showMiraDialog<bool>(
       context: context,
       builder: (c) => Dialog(
         backgroundColor: p.bgSide,

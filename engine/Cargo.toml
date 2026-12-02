@@ -37,12 +37,14 @@ yaml-rust2 = "0.13"
 thiserror = "2"
 tokio = { version = "1.53", features = ["rt-multi-thread", "macros", "net", "io-util", "sync", "time", "fs", "process"] }
 base64 = "0.22"
+zeroize = "1"
 sha2 = "0.10"
 rand = "0.9"
 regex = "1"
 ring = "0.17"
 uuid = { version = "1.28", features = ["v7"] }
-rusqlite = { version = "0.40", features = ["bundled"] }
+url = "2"
+rusqlite = { version = "0.41", features = ["bundled"] }
 zstd = "0.14"
 mail-parser = "0.11"
 mail-builder = "1.0"

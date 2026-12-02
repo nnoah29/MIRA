@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:mira/data/format.dart';
 import 'package:mira/data/models.dart';
 import 'package:mira/engine/ai_admin.dart';
 import 'package:mira/state/draft_ai_controller.dart';
@@ -122,7 +123,7 @@ void main() {
     final part = (request['context'] as List).single as Map;
     expect(part['kind'], 'mail_message');
     expect(request['system'], contains('edit_draft'));
-    expect(request['system'], contains('novembre'));
+    expect(request['system'], contains(longDay(DateTime.now())));
   });
 
   test('undo_restores_text_flags_subject_and_recipients_exactly', () async {

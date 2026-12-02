@@ -34,6 +34,7 @@ import '../theme/wall_theme.dart';
 import '../theme/app_theme.dart';
 import 'assistant.dart';
 import 'memory_trimmer.dart';
+import 'chat_attached_file.dart';
 import 'chat_context.dart';
 import 'chat_controller.dart';
 import 'chat_history_state.dart';
@@ -41,6 +42,7 @@ import 'chat_message.dart';
 import '../ui/chat_markdown.dart' show plainFromMarkdown;
 import 'contacts.dart';
 import 'folder_map.dart';
+import 'gif_playback.dart';
 import 'image_policy.dart';
 import 'rich_controller.dart';
 import 'mail_notifier.dart';
@@ -227,6 +229,7 @@ class MailStore extends ChangeNotifier {
     dense = prefs.getString('dense') == '1';
     historyGrid = prefs.getString('historyView') == 'grid';
     htmlMode = HtmlMode.parse(prefs.getString('htmlMode'));
+    gifPlayback = GifPlayback.parse(prefs.getString('gifPlayback'));
     live = prefs.getString('live') != '0';
     final extra = <Account>[];
     try {
@@ -371,7 +374,8 @@ class MailStore extends ChangeNotifier {
   String sort = 'new';
   final Set<String> sel = <String>{};
   String? open;
-  String? ctxOff;
+  final List<String> chatAttachedIds = [];
+  final List<ChatAttachedFile> chatFiles = [];
   PaneView view = PaneView.empty;
   late String theme;
 
@@ -414,6 +418,9 @@ class MailStore extends ChangeNotifier {
   bool historyGrid = false;
   late HtmlMode htmlMode;
 
+  /// Images animées des messages : figées (défaut), animées au survol, ou toujours animées.
+  late GifPlayback gifPlayback;
+
   /// Signature : celle de l'utilisateur, sinon la formule par défaut dans la langue active.
   String get sig => prefs.getString('sig') ?? t('Cordialement,\nNoah');
   List<ChatMsg> get chat => chatCtl.chat;
@@ -436,7 +443,7 @@ class MailStore extends ChangeNotifier {
     role: 'ai',
     done: true,
     text: t(
-      'Salut ! Je peux **résumer** un mail, **rédiger** une réponse, **trier** ce qui est urgent ou **retrouver** un message. Sélectionne un mail dans la liste pour que je m’en serve comme contexte.',
+      'Salut ! Je peux **résumer** un mail, **rédiger** une réponse, **trier** ce qui est urgent ou **retrouver** un message. Utilise le bouton + pour joindre un mail ou un fichier à ta question.',
     ),
   );
 
@@ -882,6 +889,9 @@ class MailStore extends ChangeNotifier {
       case 'htmlMode':
         htmlMode = HtmlMode.parse(v);
         prefs.setString('htmlMode', htmlMode.code);
+      case 'gifPlayback':
+        gifPlayback = GifPlayback.parse(v);
+        prefs.setString('gifPlayback', gifPlayback.code);
       case 'follow':
         followWallpaper = v == '1';
         prefs.setString('follow', v);
@@ -3943,37 +3953,75 @@ class MailStore extends ChangeNotifier {
   // ---- assistant ----
   void clearChat() => chatCtl.startNew();
 
-  Future<void> sendChat(String text) => chatCtl.send(text, chatInput());
+  Future<void> sendChat(String text) async {
+    final input = chatInput();
+    chatAttachedIds.clear();
+    chatFiles.clear();
+    notifyListeners();
+    await chatCtl.send(text, input);
+  }
 
   Future<void> stopChat() => chatCtl.stop();
 
-  /// Dit si le mail ouvert a été retiré du contexte de l'assistant (valable pour ce mail seulement).
-  bool get ctxDropped => open != null && ctxOff == open;
+  /// Mails joints au prochain message, dans l'ordre de jonction (ceux qui n'existent plus sont ignorés).
+  List<Mail> get chatAttached => [for (final id in chatAttachedIds) ?byId(id)];
 
-  /// Retire le mail ouvert du contexte de l'assistant.
-  void dropCtx() {
-    ctxOff = open;
+  /// Derniers mails reçus proposés à la jonction, du plus récent au plus ancien.
+  List<Mail> recentInboxMails({int limit = 50}) {
+    final inbox = [
+      for (final m in mails)
+        if (m.folder == 'inbox' && m.draft == null) m,
+    ]..sort((a, b) => b.date.compareTo(a.date));
+    return inbox.take(limit).toList();
+  }
+
+  /// Joint ou détache un mail du prochain message de l'assistant.
+  void toggleChatAttachment(String id) {
+    if (!chatAttachedIds.remove(id)) chatAttachedIds.add(id);
     notifyListeners();
   }
 
-  /// Remet le mail ouvert dans le contexte de l'assistant.
-  void restoreCtx() {
-    ctxOff = null;
+  /// Joint un fichier au prochain message de l'assistant.
+  void attachChatFile(ChatAttachedFile file) {
+    chatFiles.add(file);
     notifyListeners();
   }
 
-  /// Mail ouvert tel que l'assistant le reçoit : métadonnées et texte brut.
+  /// Détache un fichier du prochain message.
+  void detachChatFile(String id) {
+    chatFiles.removeWhere((f) => f.id == id);
+    notifyListeners();
+  }
+
+  /// Détache un mail du prochain message.
+  void detachChatMail(String id) {
+    if (chatAttachedIds.remove(id)) notifyListeners();
+  }
+
+  /// Mails joints tels que l'assistant les reçoit : métadonnées et texte brut.
   ChatContextInput chatInput() {
-    final m = byId(open);
-    if (m == null || ctxDropped) return const ChatContextInput();
+    final all = [for (final m in chatAttached) _mailInput(m)];
+    final files = List<ChatAttachedFile>.of(chatFiles);
+    if (all.isEmpty) return ChatContextInput(files: files);
+    final first = all.first;
     return ChatContextInput(
-      subject: m.subject,
-      from: '${m.from.name} <${m.from.email}>',
-      to: m.to.map((p) => '${p.name} <${p.email}>').join(', '),
-      date: DateTime.fromMillisecondsSinceEpoch(m.date).toIso8601String(),
-      body: plainOf(m.msgs.last.body),
+      subject: first.subject,
+      from: first.from,
+      to: first.to,
+      date: first.date,
+      body: first.body,
+      attached: all.sublist(1),
+      files: files,
     );
   }
+
+  ChatContextInput _mailInput(Mail m) => ChatContextInput(
+    subject: m.subject,
+    from: '${m.from.name} <${m.from.email}>',
+    to: m.to.map((p) => '${p.name} <${p.email}>').join(', '),
+    date: DateTime.fromMillisecondsSinceEpoch(m.date).toIso8601String(),
+    body: plainOf(m.msgs.last.body),
+  );
 
   void scheduleCleanup(List<String> ids) => _after(
     1800,
@@ -3998,13 +4046,5 @@ class MailStore extends ChangeNotifier {
     view = PaneView.read;
     reveal(m);
     openMail(m.id);
-  }
-
-  void openCtx() {
-    final m = byId(open);
-    if (m != null) {
-      view = PaneView.read;
-      notifyListeners();
-    }
   }
 }

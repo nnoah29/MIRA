@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../state/store.dart';
 import '../theme/app_theme.dart';
 import '../theme/icons.dart';
+import '../theme/motion.dart';
 import 'assistant_panel.dart';
 import 'composer.dart';
 import 'mail_list.dart';
@@ -279,13 +280,14 @@ class PaneSwitcher extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AnimatedSwitcher(
-    duration: const Duration(milliseconds: 200),
-    switchInCurve: Curves.easeOutCubic,
+    duration: Motion.of(context, Motion.base),
+    switchInCurve: Motion.settle,
+    switchOutCurve: Curves.easeIn,
     transitionBuilder: (c, a) => FadeTransition(
       opacity: a,
       child: SlideTransition(
         position: Tween(
-          begin: const Offset(.012, 0),
+          begin: const Offset(.02, 0),
           end: Offset.zero,
         ).animate(a),
         child: c,

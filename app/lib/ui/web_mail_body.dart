@@ -6,10 +6,12 @@ import 'package:flutter/material.dart';
 import 'package:webview_all/webview_all.dart';
 
 import '../engine/web_document.dart';
+import '../engine/web_navigation.dart';
 import '../platform_info.dart';
 import 'body_skeleton.dart';
 import 'html_body.dart';
 import 'native_cover.dart';
+import 'web_page_pause.dart';
 import 'wheel_fling.dart';
 
 /// Canal par lequel notre script de page parle à Flutter.
@@ -30,6 +32,10 @@ const _jitter = 2.0;
 
 /// Script injecté par l'app (pas par le courriel, dont les scripts restent bloqués par la politique de contenu) :
 /// il signale la hauteur du document et renvoie la molette verticale au lecteur.
+/// Script de page exposé aux tests.
+@visibleForTesting
+const webPageScriptForTest = _pageScript;
+
 const _pageScript =
     '''
 (function() {
@@ -50,6 +56,13 @@ const _pageScript =
     fitWidth();
     post({height: Math.ceil(document.documentElement.getBoundingClientRect().height), loaded: loaded === true});
   }
+  document.addEventListener('click', function(event) {
+    if (!event.isTrusted) return;
+    var link = event.target && event.target.closest && event.target.closest('a[href],area[href]');
+    if (!link) return;
+    event.preventDefault();
+    post({link: link.href});
+  }, {capture: true});
   window.addEventListener('wheel', function(event) {
     if (event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
     event.preventDefault();
@@ -69,7 +82,7 @@ const _pageScript =
   window.addEventListener('load', function() { measure(true); });
   window.addEventListener('resize', measure);
 })();
-''';
+$webPagePauseScript''';
 
 /// Corps d'un message affiché par un vrai moteur web (WebKitGTK sur Linux) : le HTML reçu, tel quel, sous une politique de contenu stricte.
 /// La vue prend la hauteur complète du courriel et défile avec le lecteur ; la molette au-dessus d'elle fait défiler le lecteur.
@@ -89,7 +102,7 @@ class WebMailBody extends StatefulWidget {
 }
 
 class _WebMailBodyState extends State<WebMailBody>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   final _controller = WebViewController();
   late final Future<void> _ready = _prepare();
   late final _curtain = AnimationController(
@@ -97,7 +110,10 @@ class _WebMailBodyState extends State<WebMailBody>
     duration: _curtainDuration,
   );
   Timer? _fallback;
-  bool _revealed = false, _injectLate = false;
+  bool _revealed = false,
+      _injectLate = false,
+      _loading = true,
+      _pagePaused = false;
   final _wheel = WheelFling();
   double _height = _initialHeight;
   double? _width;
@@ -105,12 +121,15 @@ class _WebMailBodyState extends State<WebMailBody>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _syncPause();
     _fallback = Timer(_revealAfter, _reveal);
     _load();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _fallback?.cancel();
     _wheel.dispose();
     _curtain.dispose();
@@ -128,9 +147,28 @@ class _WebMailBodyState extends State<WebMailBody>
     }
   }
 
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) => _syncPause();
+
+  /// Les animations du courriel s'arrêtent quand la fenêtre perd le focus et reprennent quand elle le retrouve.
+  void _syncPause() {
+    final state = WidgetsBinding.instance.lifecycleState;
+    final paused = state != null && state != AppLifecycleState.resumed;
+    if (paused == _pagePaused) return;
+    _pagePaused = paused;
+    _applyPause();
+  }
+
+  /// Envoie l'état voulu à la page ; sans effet tant que son script n'est pas arrivé (elle le reçoit alors une fois chargée).
+  void _applyPause() {
+    final script = 'window.__miraPause && window.__miraPause($_pagePaused)';
+    unawaited(_controller.runJavaScript(script).catchError((Object _) {}));
+  }
+
   /// La page chargée et mesurée remplace le squelette en se dévoilant.
   void _reveal() {
     _fallback?.cancel();
+    _loading = false;
     if (_revealed || !mounted) return;
     setState(() => _revealed = true);
     _curtain.forward();
@@ -161,6 +199,7 @@ class _WebMailBodyState extends State<WebMailBody>
 
   /// Sans script de début de document (vieille vue web), le script de page est injecté une fois la page chargée.
   void _onPageFinished(String url) {
+    _loading = false;
     if (_injectLate) unawaited(_controller.runJavaScript(_pageScript));
   }
 
@@ -177,6 +216,7 @@ class _WebMailBodyState extends State<WebMailBody>
   Future<void> _load() async {
     await _ready;
     if (!mounted) return;
+    _loading = true;
     await _controller.loadHtmlString(
       webDocument(
         widget.html,
@@ -196,12 +236,20 @@ class _WebMailBodyState extends State<WebMailBody>
       return;
     }
     if (data is! Map || !mounted) return;
+    final link = clickedLink(data);
+    if (link != null) {
+      unawaited(openLink(link));
+      return;
+    }
     final height = data['height'];
     final wheel = data['wheel'];
     if (height is num && height > 0) {
       final next = height.toDouble().clamp(1.0, _maxHeight);
       if ((next - _height).abs() > _jitter) setState(() => _height = next);
-      if (data['loaded'] == true) _reveal();
+      if (data['loaded'] == true) {
+        _reveal();
+        if (_pagePaused) _applyPause();
+      }
     } else if (wheel is num && wheel.isFinite) {
       final position = Scrollable.maybeOf(context)?.position;
       if (position == null) return;
@@ -215,14 +263,12 @@ class _WebMailBodyState extends State<WebMailBody>
     }
   }
 
-  /// Le document lui-même se charge ; tout lien cliqué part dans le navigateur du système.
-  Future<NavigationDecision> _onNavigate(NavigationRequest request) async {
-    final url = request.url;
-    if (url.startsWith('about:') || url.startsWith('data:')) {
-      return NavigationDecision.navigate;
-    }
-    await openLink(url);
-    return NavigationDecision.prevent;
+  /// Seul le chargement du document lui-même navigue ; une navigation demandée par la page n'ouvre jamais rien (les clics sont relayés par le script, voir `_onMessage`).
+  NavigationDecision _onNavigate(NavigationRequest request) {
+    final verdict = automaticNavigationVerdict(request.url, loading: _loading);
+    return verdict == NavigationVerdict.load
+        ? NavigationDecision.navigate
+        : NavigationDecision.prevent;
   }
 
   /// La vue native est posée par-dessus Flutter : une découpe non rectangulaire (coins arrondis) la ferait cacher par le plugin.

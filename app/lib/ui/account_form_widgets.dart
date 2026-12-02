@@ -5,6 +5,7 @@ import '../engine/account_setup.dart';
 import '../i18n/i18n.dart';
 import '../theme/app_theme.dart';
 import 'widgets.dart';
+import '../theme/motion.dart';
 
 /// Titre de section du panneau d'ajout de compte.
 class FormSection extends StatelessWidget {
@@ -65,7 +66,7 @@ class ProviderCard extends StatelessWidget {
     return Hov(
       onTap: onTap,
       builder: (_, h) => AnimatedContainer(
-        duration: const Duration(milliseconds: 130),
+        duration: Motion.hover,
         width: 188,
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(

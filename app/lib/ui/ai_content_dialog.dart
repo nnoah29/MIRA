@@ -6,6 +6,7 @@ import '../i18n/i18n.dart';
 import '../theme/app_theme.dart';
 import 'ai_kind_names.dart';
 import 'widgets.dart';
+import 'mira_dialog.dart';
 
 /// Demande si [providerName] peut recevoir les contenus [kinds] ; faux si l'utilisateur refuse ou ferme.
 Future<bool> showAiContentDialog(
@@ -15,7 +16,7 @@ Future<bool> showAiContentDialog(
 ) async {
   final p = context.pal;
   final what = kinds.map(aiKindObject).join(', ');
-  final ok = await showDialog<bool>(
+  final ok = await showMiraDialog<bool>(
     context: context,
     builder: (d) => Dialog(
       backgroundColor: p.bgSide,

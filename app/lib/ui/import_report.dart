@@ -6,6 +6,7 @@ import '../i18n/i18n.dart';
 import '../theme/app_theme.dart';
 import 'import_dialog.dart';
 import 'widgets.dart';
+import 'mira_dialog.dart';
 
 /// Mots d'un rapport d'import, accordés à ce qu'on importe : règles ou libellés.
 class ImportWording {
@@ -114,7 +115,7 @@ Future<void> showFileImportReport(
   FileImportReport report,
   String Function(FileImportEntry) refusal,
   ImportWording wording,
-) => showDialog<void>(
+) => showMiraDialog<void>(
   context: context,
   builder: (c) => ImportDialogShell(
     children: [

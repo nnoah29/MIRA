@@ -9,6 +9,7 @@ import '../i18n/i18n.dart';
 import '../state/store.dart';
 import '../theme/app_theme.dart';
 import 'widgets.dart';
+import 'mira_dialog.dart';
 
 /// Montre la source brute du message (en-têtes et corps tels que reçus), à copier ou enregistrer.
 Future<void> showOriginal(BuildContext context, Mail m) async {
@@ -19,7 +20,7 @@ Future<void> showOriginal(BuildContext context, Mail m) async {
     s.toast(t('Original indisponible'), err: true);
     return;
   }
-  await showDialog<void>(
+  await showMiraDialog<void>(
     context: context,
     builder: (ctx) {
       final p = ctx.pal;

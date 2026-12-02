@@ -11,13 +11,14 @@ import '../voice/voice_model_store.dart';
 import '../voice/voice_services.dart';
 import 'ai_local_text.dart';
 import 'widgets.dart';
+import 'mira_dialog.dart';
 
 /// Montre la confirmation ; rend `true` quand l'utilisateur accepte de télécharger.
 Future<bool> confirmVoiceModelInstall(
   BuildContext context,
   VoiceModelEntry entry,
 ) async {
-  final accepted = await showDialog<bool>(
+  final accepted = await showMiraDialog<bool>(
     context: context,
     barrierDismissible: false,
     builder: (dialog) {

@@ -5,6 +5,7 @@ import '../engine/remote/resident.dart';
 import '../i18n/i18n.dart';
 import '../theme/app_theme.dart';
 import 'widgets.dart';
+import 'mira_dialog.dart';
 
 /// Clé de la préférence qui retient que la question du mode résident a reçu une réponse.
 const String residentAnsweredKey = 'residentAnswered';
@@ -17,7 +18,7 @@ Future<void> askResidentOnce({
 }) async {
   if (prefs.getString(residentAnsweredKey) == '1') return;
   if (!await controller.isAvailable() || !context.mounted) return;
-  final yes = await showDialog<bool>(
+  final yes = await showMiraDialog<bool>(
     context: context,
     barrierDismissible: false,
     builder: (dialog) {

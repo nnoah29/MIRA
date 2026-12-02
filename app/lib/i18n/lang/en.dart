@@ -193,6 +193,11 @@ const Map<String, String> enStrings = {
   'Auto : les messages simples en widgets, les autres dans la vue web. Vue web : fidèle à un navigateur. Widgets : intégré à l’app, plus léger, moins fidèle.': 'Auto: simple messages as widgets, the others in the web view. Web view: faithful to a browser. Widgets: built into the app, lighter, less faithful.',
   'Vue web': 'Web view',
   'Widgets': 'Widgets',
+  'Images animées (GIF)': 'Animated images (GIF)',
+  'Figées : la première image seulement, sans consommer de processeur. Au survol : animées sous la souris. Animées : toujours en mouvement, même fenêtre au repos.': 'Still: first frame only, no CPU use. On hover: animated under the mouse. Animated: always moving, even when the window is idle.',
+  'Figées': 'Still',
+  'Au survol': 'On hover',
+  'Animées': 'Animated',
   'Plus tard': 'Later',
   'Revoir l’accueil': 'Show the welcome again',
   'MIRA {0}': 'MIRA {0}',
@@ -351,10 +356,18 @@ const Map<String, String> enStrings = {
   'non lus': 'unread',
   'En ligne': 'Online',
   'Nouvelle conversation': 'New conversation',
-  'Contexte': 'Context',
-  ' · aucun message sélectionné. Clique sur un mail dans la liste.':
-      ' · no message selected. Click a mail in the list.',
   'Assistant': 'Assistant',
+  'Joindre': 'Attach',
+  'Joindre un mail': 'Attach a mail',
+  'Retirer': 'Remove',
+  'Fichiers joints': 'Attached files',
+  'les fichiers joints': 'attached files',
+  'Fichier trop volumineux (10 Mo au plus) : {0}':
+      'File too large (10 MB at most): {0}',
+  'Ce fichier n’est ni du texte ni un PDF lisible : {0}':
+      'This file is neither text nor a readable PDF: {0}',
+  'Aucun texte trouvé dans ce fichier : {0}': 'No text found in this file: {0}',
+  'Aucun mail reçu.': 'No mail received.',
   'Utiliser comme réponse': 'Use as reply',
   'Réponses simulées': 'Simulated replies',
   'Demande quelque chose à l’assistant…': 'Ask the assistant something…',
@@ -365,7 +378,7 @@ const Map<String, String> enStrings = {
   'Montre-moi mes mails non lus': 'Show me my unread mails',
   'Traduis en anglais': 'Translate to English',
   'Traduis ce mail en anglais': 'Translate this mail to English',
-  'Salut ! Je peux **résumer** un mail, **rédiger** une réponse, **trier** ce qui est urgent ou **retrouver** un message. Sélectionne un mail dans la liste pour que je m’en serve comme contexte.': 'Hi! I can **summarize** a mail, **draft** a reply, **sort** what is urgent or **find** a message. Select a mail in the list and I will use it as context.',
+  'Salut ! Je peux **résumer** un mail, **rédiger** une réponse, **trier** ce qui est urgent ou **retrouver** un message. Utilise le bouton + pour joindre un mail ou un fichier à ta question.': 'Hi! I can **summarize** a mail, **draft** a reply, **sort** what is urgent or **find** a message. Use the + button to attach a mail or a file to your question.',
   'Sélectionne d’abord un mail dans la liste, et je m’en occupe.':
       'Select a mail in the list first, and I will take care of it.',
   '**Résumé de « {0} »**\n{1} écrit : {2}':
@@ -1359,10 +1372,6 @@ const Map<String, String> enStrings = {
   'Saisir un autre nom…': 'Type another name…',
   'Pour utiliser {0}, il te faut ta propre clé d’API, créée sur le site du service.': 'To use {0}, you need your own API key, created on the service’s website.',
   'Un service compatible avec l’API d’OpenAI (serveur local, passerelle, autre fournisseur) : indique son adresse et ta propre clé d’API.': 'A service compatible with the OpenAI API (local server, gateway, other provider): give its address and your own API key.',
-  ' · retiré : l’assistant ne voit pas ce mail.':
-      ' · removed: the assistant cannot see this mail.',
-  'Retirer le contexte': 'Remove context',
-  'Rétablir': 'Restore',
   'Pour répondre, l’assistant envoie à {0} ta conversation et les contenus que tu autorises ci-dessous. Ce service applique sa propre politique de confidentialité. Rien n’est envoyé sans ton accord ; supprime la connexion dans les réglages pour le retirer.': 'To answer, the assistant sends your conversation and the content you allow below to {0}. This service applies its own privacy policy. Nothing is sent without your consent; delete the connection in the settings to withdraw it.',
   'Contenu autorisé': 'Allowed content',
   'Mail ouvert': 'Open mail',
@@ -1481,6 +1490,7 @@ const Map<String, String> enStrings = {
   'Connexion au moteur en arrière-plan perdue':
       'Lost the connection to the background engine',
   'Moteur en arrière-plan injoignable': 'Background engine unreachable',
+  'Trop d’applications MIRA sont déjà connectées au moteur en arrière-plan : fermez-en une, puis relancez MIRA': 'Too many MIRA apps are already connected to the background engine: close one, then restart MIRA',
   'Requête trop volumineuse': 'Request too large',
   'La variable MIRA_DAEMON_BIN désigne un fichier introuvable':
       'The MIRA_DAEMON_BIN variable points to a file that does not exist',
@@ -1544,6 +1554,16 @@ const Map<String, String> enStrings = {
       'The local model is not available on this device.',
   'Dicter': 'Dictate',
   'Arrêter la dictée': 'Stop dictation',
+  'Dicter en continu · maintiens Espace pour parler phrase par phrase':
+      'Dictate continuously · hold Space to talk one phrase at a time',
+  'Dicter phrase par phrase': 'Dictate one phrase at a time',
+  'Espace maintenu': 'Hold Space',
+  'Maintiens Espace dans un champ pour parler, relâche pour valider. Un appui court reste une espace.': 'Hold Space in a field to talk, release to confirm. A short press is still a space.',
+  'Délai de maintien': 'Hold delay',
+  'Durée d’appui sur Espace avant que la dictée démarre.':
+      'How long to hold Space before dictation starts.',
+  'Garder le modèle en mémoire': 'Keep the model in memory',
+  'Après une dictée, le modèle reste chargé pour que la suivante démarre tout de suite ; il occupe environ 130 Mo pendant ce temps.': 'After dictation the model stays loaded so the next one starts right away; it uses about 130 MB in the meantime.',
   'Modèle de dictée absent : installez-le dans Réglages › Dictée vocale':
       'Dictation model missing: install it in Settings › Voice dictation',
   'Accès au micro refusé : autorisez-le dans les réglages du système':

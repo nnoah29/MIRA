@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../theme/icons.dart';
 import 'widgets.dart';
+import '../theme/motion.dart';
 
 /// Intitulé de section de l'éditeur de règles : capitales mono, discret.
 class RuleLabel extends StatelessWidget {
@@ -41,7 +42,7 @@ class RuleChip extends StatelessWidget {
     return Hov(
       onTap: onTap,
       builder: (_, h) => AnimatedContainer(
-        duration: const Duration(milliseconds: 130),
+        duration: Motion.hover,
         height: height,
         alignment: height == null ? null : Alignment.center,
         padding: EdgeInsets.symmetric(
@@ -94,7 +95,7 @@ class RuleToggle extends StatelessWidget {
       tip: tip,
       onTap: () => onChanged(!value),
       builder: (_, h) => AnimatedContainer(
-        duration: const Duration(milliseconds: 130),
+        duration: Motion.hover,
         width: 44,
         height: 24,
         padding: const EdgeInsets.all(3),

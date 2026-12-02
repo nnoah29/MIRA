@@ -8,6 +8,7 @@ import '../theme/app_theme.dart';
 import 'ai_connection_card.dart';
 import 'ai_provider_family.dart';
 import 'widgets.dart';
+import '../theme/motion.dart';
 
 /// Onglets des fournisseurs, dans l'ordre du moteur ; même style que ceux des réglages.
 class AiProviderTabs extends StatelessWidget {
@@ -58,7 +59,7 @@ class AiProviderTabs extends StatelessWidget {
     builder: (_, h) {
       final on = provider.id == selected;
       return AnimatedContainer(
-        duration: const Duration(milliseconds: 130),
+        duration: Motion.hover,
         padding: const EdgeInsets.fromLTRB(2, 10, 2, 11),
         margin: const EdgeInsets.only(right: 28),
         decoration: BoxDecoration(

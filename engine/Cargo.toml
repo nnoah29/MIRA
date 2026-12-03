@@ -47,7 +47,7 @@ url = "2"
 rusqlite = { version = "0.41", features = ["bundled"] }
 zstd = "0.14"
 mail-parser = "0.11"
-mail-builder = "1.0"
+mail-builder = "2.0"
 ammonia = "4.2"
 keyring = "4.2"
 lettre = { version = "0.11", default-features = false, features = ["builder", "smtp-transport", "tokio1", "tokio1-rustls-tls"] }

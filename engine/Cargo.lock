@@ -1773,7 +1773,7 @@ name = "mira-core"
 version = "0.1.0"
 dependencies = [
  "ammonia",
- "base64 0.22.1",
+ "base64 0.23.1",
  "flate2",
  "keyring",
  "lettre",
@@ -1835,7 +1835,7 @@ dependencies = [
 name = "mira-host"
 version = "0.1.0"
 dependencies = [
- "base64 0.22.1",
+ "base64 0.23.1",
  "chrono",
  "mail-parser",
  "mira-assembly",
@@ -1888,7 +1888,7 @@ dependencies = [
 name = "mira-testkit"
 version = "0.1.0"
 dependencies = [
- "base64 0.22.1",
+ "base64 0.23.1",
  "serde_json",
  "sha2 0.10.9",
  "tokio",
